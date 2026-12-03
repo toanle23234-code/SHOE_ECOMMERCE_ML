@@ -1,0 +1,105 @@
+<mxfile host="app.diagrams.net" agent="Copilot" pages="2">
+  <diagram id="shoe-use-case" name="Use Case">
+    <mxGraphModel dx="1493" dy="814" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1400" pageHeight="900" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=20;fontColor=#1F4E79;" value="USE CASE — WEBSITE THƯƠNG MẠI ĐIỆN TỬ GIÀY" vertex="1">
+          <mxGeometry height="35" width="780" x="300" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="system" parent="1" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#F8FBFF;strokeColor=#1F4E79;strokeWidth=2;verticalAlign=top;spacingTop=12;fontStyle=1;fontSize=14;" value="Phạm vi hệ thống: Shoe E-commerce Web App" vertex="1">
+          <mxGeometry height="790" width="955" x="215" y="90" as="geometry" />
+        </mxCell>
+        <mxCell id="uc1" parent="system" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A86C5;fontSize=12;" value="Xem danh sách&#xa;sản phẩm" vertex="1">
+          <mxGeometry height="73.35714285714286" width="216.01190476190476" x="137.94063031233995" y="270.0018916256157" as="geometry" />
+        </mxCell>
+        <mxCell id="uc2" parent="system" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A86C5;fontSize=12;" value="Tìm kiếm và lọc&#xa;sản phẩm" vertex="1">
+          <mxGeometry height="73.35714285714286" width="216.01190476190476" x="137.94141269841268" y="39.995714285714286" as="geometry" />
+        </mxCell>
+        <mxCell id="uc3" parent="system" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A86C5;fontSize=12;" value="Xem chi tiết&#xa;sản phẩm" vertex="1">
+          <mxGeometry height="73.35714285714286" width="216.01190476190476" x="137.94292857142852" y="130.48411822660097" as="geometry" />
+        </mxCell>
+        <mxCell id="uc4" parent="system" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A86C5;fontSize=12;" value="Ghi nhận hành vi&#xa;theo phiên" vertex="1">
+          <mxGeometry height="73.35714285714286" width="216.01190476190476" x="545.712522529442" y="290.00223645320193" as="geometry" />
+        </mxCell>
+        <mxCell id="uc5" parent="system" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A86C5;fontSize=12;" value="Quản lý giỏ hàng&#xa;và yêu thích" vertex="1">
+          <mxGeometry height="73.35714285714286" width="216.01190476190476" x="137.94542242703534" y="429.99857142857144" as="geometry" />
+        </mxCell>
+        <mxCell id="uc6" parent="system" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A86C5;fontSize=12;" value="Tạo và theo dõi&#xa;đơn hàng" vertex="1">
+          <mxGeometry height="73.35714285714286" width="216.01190476190476" x="137.94835637480804" y="527.9971428571429" as="geometry" />
+        </mxCell>
+        <mxCell id="uc7" parent="system" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A86C5;fontSize=12;" value="Quản lý tài khoản&#xa;và địa chỉ" vertex="1">
+          <mxGeometry height="73.35714285714286" width="216.01190476190476" x="137.95129032258063" y="626.3557142857144" as="geometry" />
+        </mxCell>
+        <mxCell id="uc8" parent="system" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFFFFF;strokeColor=#4A86C5;fontSize=12;" value="Quản lý sản phẩm&#xa;(CRUD)" vertex="1">
+          <mxGeometry height="73.35714285714286" width="216.01190476190476" x="545.7183172043011" y="90.00363546798037" as="geometry" />
+        </mxCell>
+        <mxCell id="uc9" parent="system" style="ellipse;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;" value="Dự đoán ý định&#xa;mua hàng (kế hoạch)" vertex="1">
+          <mxGeometry height="79" width="250.11904761904762" x="545.7148924731183" y="508.9996157635468" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="system" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=11;" value="Ghi chú: luồng tài khoản/đơn hàng cần xác nhận end-to-end. Tích hợp dịch vụ AI và cách sử dụng kết quả hiện là mục tiêu thiết kế, chưa được xác nhận đã triển khai." vertex="1">
+          <mxGeometry height="42.885714285714286" width="670.7738095238095" x="90.95238095238095" y="733.5714285714287" as="geometry" />
+        </mxCell>
+        <mxCell id="e12" edge="1" parent="system" source="uc6" style="endArrow=open;dashed=1;html=1;rounded=0;fontSize=10;" target="uc4" value="&lt;&lt;include&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e13" edge="1" parent="system" source="uc5" style="endArrow=open;dashed=1;html=1;rounded=0;fontSize=10;" target="uc4" value="&lt;&lt;include&gt;&gt;">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="visitor" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;" value="Khách truy cập" vertex="1">
+          <mxGeometry height="100" width="55" x="60" y="173.84" as="geometry" />
+        </mxCell>
+        <mxCell id="customer" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;" value="Khách hàng" vertex="1">
+          <mxGeometry height="100" width="55" x="40" y="527.36" as="geometry" />
+        </mxCell>
+        <mxCell id="admin" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;" value="Quản trị viên" vertex="1">
+          <mxGeometry height="100" width="65" x="1270" y="166.68" as="geometry" />
+        </mxCell>
+        <mxCell id="ai" parent="1" style="shape=umlActor;verticalLabelPosition=bottom;verticalAlign=top;html=1;outlineConnect=0;fontSize=12;" value="Dịch vụ AI&#xa;(dự kiến)" vertex="1">
+          <mxGeometry height="100" width="65" x="1280" y="588.5" as="geometry" />
+        </mxCell>
+        <mxCell id="e1" edge="1" parent="1" source="visitor" style="endArrow=none;html=1;rounded=0;" target="uc1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e2" edge="1" parent="1" source="visitor" style="endArrow=none;html=1;rounded=0;" target="uc2">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e3" edge="1" parent="1" source="visitor" style="endArrow=none;html=1;rounded=0;" target="uc3">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e4" edge="1" parent="1" source="visitor" style="endArrow=none;html=1;rounded=0;" target="uc4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e5" edge="1" parent="1" source="customer" style="endArrow=none;html=1;rounded=0;" target="uc1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e6" edge="1" parent="1" source="customer" style="endArrow=none;html=1;rounded=0;" target="uc5">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e7" edge="1" parent="1" source="customer" style="endArrow=none;html=1;rounded=0;" target="uc6">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e8" edge="1" parent="1" source="customer" style="endArrow=none;html=1;rounded=0;" target="uc7">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e9" edge="1" parent="1" source="customer" style="endArrow=none;html=1;rounded=0;" target="uc4">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e10" edge="1" parent="1" source="admin" style="endArrow=none;html=1;rounded=0;" target="uc8">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="e11" edge="1" parent="1" source="ai" style="endArrow=none;html=1;rounded=0;dashed=1;" target="uc9">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="PlMw4mz8l87zKNGGa0gz" name="Trang-2">
+    <mxGraphModel dx="1030" dy="562" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

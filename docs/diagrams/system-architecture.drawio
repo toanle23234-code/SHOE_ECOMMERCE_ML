@@ -1,0 +1,72 @@
+<mxfile host="app.diagrams.net" agent="Copilot" pages="2">
+  <diagram id="shoe-architecture" name="System Architecture">
+    <mxGraphModel dx="1776" dy="969" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1500" pageHeight="950" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="title" parent="1" style="text;html=1;align=center;verticalAlign=middle;fontStyle=1;fontSize=20;fontColor=#1F4E79;" value="KIẾN TRÚC TÍCH HỢP WEB APP VÀ DỊCH VỤ AI" vertex="1">
+          <mxGeometry height="35" width="850" x="320" y="15" as="geometry" />
+        </mxCell>
+        <mxCell id="browser" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E1F5FE;strokeColor=#0288D1;fontSize=14;fontStyle=1;" value="Người dùng&#xa;Trình duyệt Web" vertex="1">
+          <mxGeometry height="90" width="190" x="40" y="140" as="geometry" />
+        </mxCell>
+        <mxCell id="frontend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#43A047;fontSize=13;" value="Frontend Web&#xa;React + Vite&#xa;(giao diện cửa hàng cần hoàn thiện)" vertex="1">
+          <mxGeometry height="125" width="230" x="300" y="120" as="geometry" />
+        </mxCell>
+        <mxCell id="backend" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#E8F5E9;strokeColor=#43A047;fontSize=13;" value="Backend REST API&#xa;Node.js + Express&#xa;/api/products&#xa;/api/behaviors" vertex="1">
+          <mxGeometry height="155" width="250" x="640" y="105" as="geometry" />
+        </mxCell>
+        <mxCell id="database" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#F3E5F5;strokeColor=#8E24AA;fontSize=13;" value="SQL Server&#xa;Products / Variants / Images&#xa;Users / Orders&#xa;BehaviorEvents" vertex="1">
+          <mxGeometry height="150" width="240" x="1030" y="110" as="geometry" />
+        </mxCell>
+        <mxCell id="training" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#FB8C00;fontSize=13;" value="Huấn luyện ngoại tuyến&#xa;Notebook so sánh 4 mô hình&#xa;Tiền xử lý + cân bằng lớp&#xa;(kết quả cần chạy/xác nhận)" vertex="1">
+          <mxGeometry height="150" width="260" x="320" y="500" as="geometry" />
+        </mxCell>
+        <mxCell id="dataset" parent="1" style="shape=cylinder3;whiteSpace=wrap;html=1;boundedLbl=1;backgroundOutline=1;size=15;fillColor=#FFF3E0;strokeColor=#FB8C00;fontSize=13;" value="Dataset UCI&#xa;Online Shoppers&#xa;(dữ liệu thử nghiệm)" vertex="1">
+          <mxGeometry height="115" width="210" x="40" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="artifact" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF3E0;strokeColor=#FB8C00;fontSize=12;" value="Model artifact&#xa;Preprocessor + classifier&#xa;(cần chọn/lưu sau đánh giá)" vertex="1">
+          <mxGeometry height="110" width="235" x="700" y="520" as="geometry" />
+        </mxCell>
+        <mxCell id="ai" parent="1" style="rounded=1;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;strokeWidth=2;fontSize=13;" value="Dịch vụ suy luận AI&#xa;Python API (dự kiến)&#xa;Input: đặc trưng phiên&#xa;Output: nhãn + xác suất" vertex="1">
+          <mxGeometry height="150" width="270" x="1030" y="490" as="geometry" />
+        </mxCell>
+        <mxCell id="note" parent="1" style="shape=note;whiteSpace=wrap;html=1;fillColor=#FFF2CC;strokeColor=#D6B656;fontSize=12;" value="Luồng AI là kiến trúc mục tiêu, chưa tích hợp vào backend. Cần xác định cách tổng hợp BehaviorEvents thành đặc trưng tương thích dataset và cách ứng dụng sử dụng kết quả." vertex="1">
+          <mxGeometry height="100" width="340" x="960" y="740" as="geometry" />
+        </mxCell>
+        <mxCell id="flow1" edge="1" parent="1" source="browser" style="endArrow=block;html=1;rounded=0;strokeColor=#4A86C5;fontSize=11;" target="frontend" value="HTTPS / giao diện">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow2" edge="1" parent="1" source="frontend" style="endArrow=block;html=1;rounded=0;strokeColor=#4A86C5;fontSize=11;" target="backend" value="REST API&#xa;GET products, POST behaviors">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow3" edge="1" parent="1" source="backend" style="startArrow=block;endArrow=block;html=1;rounded=0;strokeColor=#4A86C5;fontSize=11;" target="database" value="SQL queries">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow4" edge="1" parent="1" source="dataset" style="endArrow=block;html=1;rounded=0;strokeColor=#FB8C00;fontSize=11;" target="training" value="Dataset train/test">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow5" edge="1" parent="1" source="training" style="endArrow=block;html=1;rounded=0;strokeColor=#FB8C00;fontSize=11;" target="artifact" value="Lưu model và tiền xử lý">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow6" edge="1" parent="1" source="artifact" style="endArrow=block;html=1;rounded=0;strokeColor=#FB8C00;fontSize=11;" target="ai" value="Nạp model">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow7" edge="1" parent="1" source="backend" style="endArrow=block;html=1;rounded=0;dashed=1;strokeColor=#D6B656;fontSize=11;" target="ai" value="Đặc trưng phiên&#xa;(kế hoạch)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="flow8" edge="1" parent="1" source="ai" style="endArrow=block;html=1;rounded=0;dashed=1;strokeColor=#D6B656;fontSize=11;" target="backend" value="Nhãn + xác suất&#xa;(kế hoạch)">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+  <diagram id="dlClYFSl69255qlrwOHs" name="Trang-2">
+    <mxGraphModel dx="1030" dy="562" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="827" pageHeight="1169" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
