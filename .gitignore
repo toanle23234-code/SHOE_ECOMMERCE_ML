@@ -9,3 +9,4 @@ __pycache__/
 dist/
 .DS_Store
 /dataset/retailrocket/processed/
+/machine-learning/artifacts/

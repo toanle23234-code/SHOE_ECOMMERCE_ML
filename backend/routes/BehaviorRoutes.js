@@ -3,11 +3,10 @@ const express = require("express");
 const router = express.Router();
 
 const BehaviorController = require("../controllers/BehaviorController");
+const { optionalAuth, requireAuth, requireAdmin } = require("../middleware/auth");
 
-// GET: Lấy danh sách hành vi
-router.get("/", BehaviorController.getBehaviors);
+router.get("/", requireAuth, requireAdmin, BehaviorController.getBehaviors);
 
-// POST: Ghi nhận hành vi
-router.post("/", BehaviorController.createBehavior);
+router.post("/", optionalAuth, BehaviorController.createBehavior);
 
 module.exports = router;

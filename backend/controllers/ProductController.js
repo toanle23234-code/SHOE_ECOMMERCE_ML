@@ -1,10 +1,12 @@
 const { sql, getPool } = require("../config/db");
+const { recommendProducts } = require("../services/productRecommendations");
 
 const productColumns = `
     ProductId,
     Name,
     Brand,
     Category,
+    Audience,
     Description,
     Price,
     SalePrice,
@@ -21,6 +23,7 @@ const mapProduct = (row) => ({
     name: row.Name,
     brand: row.Brand,
     category: row.Category,
+    audience: row.Audience,
     description: row.Description,
     price: Number(row.Price),
     salePrice: row.SalePrice === null ? null : Number(row.SalePrice),
@@ -156,6 +159,10 @@ const bindFilters = (request, filters) => {
 };
 
 const validateRelations = (body) => {
+    if (body.audience !== undefined && !["unspecified", "men", "women", "unisex"].includes(body.audience)) {
+        throw new Error("audience phai la unspecified, men, women hoac unisex.");
+    }
+
     if (body.images !== undefined) {
         if (
             !Array.isArray(body.images) ||
@@ -279,6 +286,126 @@ const getProducts = async (req, res) => {
     }
 };
 
+const getProductRecommendations = async (req, res) => {
+    const rawSessionId = req.query.sessionId;
+    if (
+        rawSessionId !== undefined &&
+        (typeof rawSessionId !== "string" ||
+            rawSessionId.trim().length === 0 ||
+            rawSessionId.length > 128)
+    ) {
+        return res.status(400).json({
+            success: false,
+            message: "sessionId phai la chuoi khong rong va toi da 128 ky tu."
+        });
+    }
+
+    const rawLimit = req.query.limit === undefined ? 4 : Number(req.query.limit);
+    if (!Number.isInteger(rawLimit) || rawLimit < 1) {
+        return res.status(400).json({
+            success: false,
+            message: "limit phai la so nguyen duong."
+        });
+    }
+
+    try {
+        const pool = await getPool();
+        const sessionId =
+            typeof rawSessionId === "string" ? rawSessionId.trim() : "";
+        const userId = req.user ? req.user.userId : null;
+        const eventRequest = sessionId || userId
+            ? pool
+                .request()
+                .input("sessionId", sql.NVarChar(128), sessionId)
+                .input("userId", sql.Int, userId)
+                .query(`
+                    WITH ProductInteractions AS (
+                        SELECT
+                            b.ProductId,
+                            b.EventType,
+                            b.Quantity,
+                            b.EventTime,
+                            b.BehaviorId
+                        FROM dbo.BehaviorEvents AS b
+                        WHERE b.EventTime >= DATEADD(day, -90, SYSUTCDATETIME())
+                          AND (
+                              (@sessionId <> N'' AND b.SessionId = @sessionId)
+                              OR (@userId IS NOT NULL AND b.UserId = @userId)
+                          )
+                          AND b.ProductId IS NOT NULL
+                          AND b.EventType IN (
+                              N'view_product', N'add_to_favorite', N'remove_from_favorite',
+                              N'add_to_cart', N'remove_from_cart', N'checkout', N'purchase'
+                          )
+                          AND (
+                              b.EventType <> N'purchase'
+                              OR COALESCE(JSON_VALUE(b.Metadata, '$.orderStatus'), N'') <> N'CANCELLED'
+                          )
+
+                        UNION ALL
+
+                        SELECT
+                            items.ProductId,
+                            N'purchase',
+                            items.Quantity,
+                            orders.CreatedAt,
+                            CONVERT(BIGINT, items.OrderItemId)
+                        FROM dbo.OrderItems AS items
+                        INNER JOIN dbo.Orders AS orders ON orders.OrderId = items.OrderId
+                        WHERE orders.CreatedAt >= DATEADD(day, -90, SYSUTCDATETIME())
+                          AND orders.OrderStatus <> N'CANCELLED'
+                          AND (
+                              (@sessionId <> N'' AND orders.SessionId = @sessionId)
+                              OR (@userId IS NOT NULL AND orders.UserId = @userId)
+                          )
+                    )
+                    SELECT TOP (200)
+                        ProductId AS productId,
+                        EventType AS eventType,
+                        Quantity AS quantity
+                    FROM ProductInteractions
+                    ORDER BY EventTime DESC, BehaviorId DESC
+                `)
+            : Promise.resolve({ recordset: [] });
+        const productsRequest = pool
+            .request()
+            .input("candidateLimit", sql.Int, 500);
+
+        const [eventResult, productsResult] = await Promise.all([
+            eventRequest,
+            productsRequest.query(`
+                SELECT TOP (@candidateLimit) ${productColumns}
+                FROM dbo.Products
+                WHERE IsActive = 1
+                ORDER BY RatingAverage DESC, RatingCount DESC, CreatedAt DESC
+            `)
+        ]);
+        const candidates = await attachProductRelations(
+            pool,
+            productsResult.recordset.map(mapProduct)
+        );
+        const recommendations = recommendProducts(
+            candidates,
+            eventResult.recordset,
+            Math.min(rawLimit, 20)
+        );
+
+        return res.status(200).json({
+            success: true,
+            algorithm: recommendations.algorithm,
+            personalized: recommendations.personalized,
+            preferenceProfile: recommendations.preferenceProfile,
+            products: recommendations.products
+        });
+    } catch (error) {
+        return res.status(500).json({
+            success: false,
+            message: "Khong the tao danh sach goi y san pham!",
+            error: error.message
+        });
+    }
+};
+
 const getProductById = async (req, res) => {
     const productId = parseProductId(req.params.id);
     if (productId === null) {
@@ -330,6 +457,7 @@ const createProduct = async (req, res) => {
             .input("name", sql.NVarChar(200), body.name)
             .input("brand", sql.NVarChar(120), body.brand)
             .input("category", sql.NVarChar(80), body.category)
+            .input("audience", sql.NVarChar(12), body.audience ?? "unspecified")
             .input("description", sql.NVarChar(sql.MAX), body.description || "")
             .input("price", sql.Decimal(12, 2), body.price)
             .input("salePrice", sql.Decimal(12, 2), body.salePrice ?? null)
@@ -337,12 +465,12 @@ const createProduct = async (req, res) => {
             .input("ratingCount", sql.Int, body.ratingCount ?? 0)
             .query(`
                 INSERT INTO dbo.Products (
-                    Name, Brand, Category, Description, Price, SalePrice,
+                    Name, Brand, Category, Audience, Description, Price, SalePrice,
                     RatingAverage, RatingCount
                 )
                 OUTPUT INSERTED.ProductId
                 VALUES (
-                    @name, @brand, @category, @description, @price, @salePrice,
+                    @name, @brand, @category, @audience, @description, @price, @salePrice,
                     @ratingAverage, @ratingCount
                 )
             `);
@@ -393,6 +521,7 @@ const updateProduct = async (req, res) => {
         { name: "name", column: "Name", type: sql.NVarChar(200) },
         { name: "brand", column: "Brand", type: sql.NVarChar(120) },
         { name: "category", column: "Category", type: sql.NVarChar(80) },
+        { name: "audience", column: "Audience", type: sql.NVarChar(12) },
         { name: "description", column: "Description", type: sql.NVarChar(sql.MAX) },
         { name: "price", column: "Price", type: sql.Decimal(12, 2) },
         { name: "salePrice", column: "SalePrice", type: sql.Decimal(12, 2) },
@@ -543,6 +672,7 @@ const deleteProduct = async (req, res) => {
 
 module.exports = {
     getProducts,
+    getProductRecommendations,
     getProductById,
     createProduct,
     updateProduct,

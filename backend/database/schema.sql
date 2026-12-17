@@ -63,6 +63,28 @@ BEGIN
 END;
 GO
 
+IF COL_LENGTH(N'dbo.Products', N'Audience') IS NULL
+BEGIN
+    SET XACT_ABORT ON;
+    BEGIN TRANSACTION;
+
+    ALTER TABLE dbo.Products
+        ADD Audience NVARCHAR(12) NOT NULL CONSTRAINT DF_Products_Audience DEFAULT N'unspecified'
+        CONSTRAINT CK_Products_Audience CHECK (Audience IN (N'unspecified', N'men', N'women', N'unisex'));
+
+    EXEC sys.sp_executesql N'
+        UPDATE dbo.Products
+        SET Audience = CASE
+            WHEN Name LIKE N''Giày nam · %'' THEN N''men''
+            WHEN Name LIKE N''Giày nữ · %'' THEN N''women''
+            ELSE N''unspecified''
+        END
+        WHERE Name LIKE N''Giày nam · %'' OR Name LIKE N''Giày nữ · %'';';
+
+    COMMIT TRANSACTION;
+END;
+GO
+
 IF OBJECT_ID(N'dbo.ProductVariants', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.ProductVariants (
@@ -96,6 +118,7 @@ BEGIN
     CREATE TABLE dbo.Orders (
         OrderId INT IDENTITY(1,1) NOT NULL CONSTRAINT PK_Orders PRIMARY KEY,
         UserId INT NOT NULL,
+        SessionId NVARCHAR(128) NULL,
         OrderCode NVARCHAR(50) NOT NULL,
         RecipientName NVARCHAR(150) NOT NULL,
         Phone NVARCHAR(30) NOT NULL,
@@ -130,6 +153,13 @@ BEGIN
 END;
 GO
 
+IF COL_LENGTH(N'dbo.Orders', N'SessionId') IS NULL
+BEGIN
+    ALTER TABLE dbo.Orders
+        ADD SessionId NVARCHAR(128) NULL;
+END;
+GO
+
 IF OBJECT_ID(N'dbo.OrderItems', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.OrderItems (
@@ -149,6 +179,13 @@ BEGIN
             Price >= 0 AND Quantity > 0 AND Subtotal >= 0
         )
     );
+END;
+GO
+
+IF COL_LENGTH(N'dbo.OrderItems', N'ProductVariantId') IS NULL
+BEGIN
+    ALTER TABLE dbo.OrderItems
+        ADD ProductVariantId INT NULL;
 END;
 GO
 
@@ -227,3 +264,42 @@ IF NOT EXISTS (
     CREATE INDEX IX_Orders_User_CreatedAt
         ON dbo.Orders (UserId, CreatedAt DESC);
 GO
+
+IF NOT EXISTS (
+    SELECT 1 FROM sys.indexes
+    WHERE name = N'IX_Orders_Session_CreatedAt'
+      AND object_id = OBJECT_ID(N'dbo.Orders')
+)
+    CREATE INDEX IX_Orders_Session_CreatedAt
+        ON dbo.Orders (SessionId, CreatedAt DESC)
+        WHERE SessionId IS NOT NULL;
+GO
+
+CREATE OR ALTER TRIGGER dbo.TR_Orders_RecordPurchaseBehavior
+ON dbo.Orders
+AFTER INSERT
+AS
+BEGIN
+    SET NOCOUNT ON;
+
+    INSERT INTO dbo.BehaviorEvents (
+        UserId, SessionId, ProductId, EventType, SearchKeyword,
+        Quantity, Duration, Source, Device, Metadata
+    )
+    SELECT
+        newOrders.UserId,
+        newOrders.SessionId,
+        NULL,
+        N'purchase',
+        N'',
+        1,
+        0,
+        N'other',
+        N'unknown',
+        CONCAT(N'{"orderId":', CONVERT(NVARCHAR(20), newOrders.OrderId), N'}')
+    FROM inserted AS newOrders
+    WHERE NULLIF(LTRIM(RTRIM(newOrders.SessionId)), N'') IS NOT NULL
+      AND newOrders.OrderStatus <> N'CANCELLED';
+END;
+GO
+
